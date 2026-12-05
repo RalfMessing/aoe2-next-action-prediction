@@ -1,0 +1,3 @@
+# Keep the export byte-identical on every OS: checkpoints store the SHA-256 of vocab.csv,
+# so a CRLF conversion on Windows checkouts would make 11_predict.py reject them.
+data/processed/*.csv -text
