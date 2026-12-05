@@ -69,6 +69,26 @@ Built on top of the training export; decisions, results and the column list of `
 First run (test split, repetitions collapsed): transformer top-1 41.9 % / top-5 78.9 %, trigram reference on the same
 target 36.7 % / 67.0 %. `models/transformer_v1/` (all checkpoints) and `data/processed/` (incl. `predictions.parquet`) are committed, so Phase II runs without retraining; do not re-run the export or training, a new `vocab.csv` invalidates the checkpoints. `aoe2.db` is not committed (too large); `scripts/run_all.py` rebuilds it, it is only needed for the plausibility join.
 
+## Model internals for Phase II
+
+`scripts/30_extract_internals.py` runs the final checkpoint over the val and test sessions and writes the model
+internals both pairs work with. The output is committed, so a pull is enough; re-running takes about 10 s.
+
+```bash
+.venv/bin/python scripts/30_extract_internals.py   # data/internals/
+```
+
+| File | Contents |
+|---|---|
+| `index.parquet` | One row per target step (val + test, 42,049 rows): `split`, `session_id`, `step`, `age`, `minute`, `age_prev`, `minute_prev`, … |
+| `hidden.npz` | `layer_0` (embedding incl. minute and run length) … `layer_4` (output of block 4), each rows × 128 |
+| `attention.npz` | Test only, `layer_0` … `layer_3`, each rows × 4 heads × 128; last axis = steps back (0 = last action seen), `attention_rows` maps to the index |
+| `embeddings.npz` | Input embedding and output head of all checkpoints, sorted by training step |
+
+Row *i* of `index.parquet` is row *i* of every array. The windowing is the one of `11_predict.py`, so the test rows
+line up with `predictions.parquet` (the script checks this). `age`/`minute` belong to the predicted step,
+`age_prev`/`minute_prev` to the last action the model has seen; only the latter are known to the model.
+
 ## Repository structure
 
 ```
