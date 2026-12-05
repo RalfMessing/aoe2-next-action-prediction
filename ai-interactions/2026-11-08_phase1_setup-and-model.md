@@ -202,6 +202,43 @@ same first-person structure as the pipeline part.
 
 ---
 
+## 12 · Final-submission rework of the Phase I part (2026-12-05)
+
+After the midpoint feedback ("sketches and one bar chart are not enough") the Phase I views were finished under the
+Phase I roles, so this work is still AI-aided. Phase II work of mine (extraction script, attention analysis) is
+human-only and does not use Claude.
+
+**Prompt (paraphrased):** Check Ralf's final-submission plan against the feedback and the repo, and make the
+checkpoints available to the team.
+
+**AI suggestions.** The plan's "retrain with checkpoint saving" item is unnecessary: `10_train.py` already saved
+per-epoch and log-spaced checkpoints; they were only missing from git. Commit `models/` and `data/processed/`
+(without the 730 MB `aoe2.db`, over GitHub's file limit).
+
+**Finding.** Git warned that CSVs would be converted to CRLF on Windows checkouts. Checkpoints store the SHA-256 of
+`vocab.csv`, so teammates would have hit "vocab.csv differs" after pulling. A `.gitattributes` keeps the export
+byte-identical. After Ralf's Town Center age fix the AI compared old and new `predictions.parquet` row by row:
+predictions and ranks identical, 285 `age` values and a few plausibility flags changed.
+
+**Prompt (paraphrased):** Pick a real input/output example for the context slide.
+
+**AI suggestion.** Test session 594, step 12: a standard Dark Age opening followed by the Feudal Age click
+(transformer 74 % correct, trigram 45 % on Villager). The example was chosen because the transformer is right, so
+the slide labels it as an example next to the overall top-1 (41.9 % vs. 36.7 %).
+
+**Prompt (paraphrased):** Find a finding for the build-order explorer (H1) that can be shown in a real-time clip.
+
+**AI analysis.** Accuracy per prefix depth on the held-out tree (val + test, 371 sessions). The transformer's lead
+comes from one recurring step: after "House → Villager" the trigram predicts Farm (0 % correct, it only sees two
+actions that occur all game long), while the transformer predicts Lumber Camp (92 %) and later Mill (66 %). After
+the Feudal Age click on the main line (53 sessions) both models are at 42 %. No change to the explorer was needed:
+the existing "transformer − trigram accuracy" colouring shows it. Screenshots: `figures/phase1/h1_explorer_*.png`.
+
+**My decision.** Finding and clip script accepted; the clip is recorded by me in real time. Noted on the slide that
+the explorer uses val + test, Ralf's views use test only.
+
+---
+
 ## Failure patterns
 
 - **F1 · Commands for the wrong environment.** Install commands for Python 3.12 without checking what was installed.
