@@ -67,7 +67,7 @@ Built on top of the training export; decisions, results and the column list of `
 ```
 
 First run (test split, repetitions collapsed): transformer top-1 41.9 % / top-5 78.9 %, trigram reference on the same
-target 36.7 % / 67.0 %. `models/` and `*.parquet` are not committed; share them via the team folder.
+target 36.7 % / 67.0 %. `models/transformer_v1/` (all checkpoints) and `data/processed/` (incl. `predictions.parquet`) are committed, so Phase II runs without retraining; do not re-run the export or training, a new `vocab.csv` invalidates the checkpoints. `aoe2.db` is not committed (too large); `scripts/run_all.py` rebuilds it, it is only needed for the plausibility join.
 
 ## Repository structure
 

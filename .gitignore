@@ -225,12 +225,7 @@ data/raw/*
 !data/raw/data.json
 !data/raw/aoe2techtree/
 !data/raw/aoe2techtree_2023/
-data/processed/*
-!data/processed/processed data is stored here
+# data/processed/ and models/ are committed so Phase II runs without re-running the pipeline or training.
+# The SQLite database stays out: aoe2.db is ~730 MB (GitHub limit 100 MB per file) and is rebuilt by scripts/run_all.py.
 *.sqlite
 *.db
-*.parquet
-
-# Model runs (checkpoints, metrics); shared outside git
-models/
-*.pt
