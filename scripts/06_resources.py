@@ -68,7 +68,7 @@ def load_settings(con, args):
         "max_gather_rate": (str(args.max_gather_rate), "resources per villager-second, an upper bound for the "
                             "spending check, not an income estimate"),
         "age_rule": ("earliest(command, object)", "age = earliest of (first age COMMAND + research time) and (first use "
-                     "of an object that needs the age)"),
+                     "of an object that needs the age; Town Center excluded)"),
     }
     con.executemany("INSERT INTO setting VALUES (?, ?, ?)", [(k, v, n) for k, (v, n) in settings.items()])
     return settings
@@ -113,6 +113,8 @@ def fill_session_age(con, checker):
         for t, o, phase in uses:
             if phase == "COMMAND" and o in checker.age_of_tech:
                 command.setdefault(checker.age_of_tech[o], t)
+            if o in checker.no_age_evidence:  # Town Center, see aoe2_plausibility.NO_AGE_EVIDENCE_TREE_IDS
+                continue
             needed = checker.needed_age(o, candidates)
             if needed and needed > 1:
                 for age in range(2, needed + 1):

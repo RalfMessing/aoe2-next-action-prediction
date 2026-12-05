@@ -32,7 +32,7 @@ Database tables:
 | player | 1,759 |
 | resource_snapshot | 615,296 |
 | session | 2,000 |
-| session_age | 6,130 |
+| session_age | 6,117 |
 | session_start | 2,000 |
 | setting | 6 |
 | source_file | 65 |
@@ -80,8 +80,8 @@ Civs identified alone at least once: 41 of 45. Never: Celts, Georgians, Hindusta
 
 | Age | Sessions reaching it | Without any logged age command |
 | --- | --- | --- |
-| 2 | 1844 | 97 |
-| 3 | 1570 | 93 |
+| 2 | 1833 | 86 |
+| 3 | 1568 | 91 |
 | 4 | 716 | 162 |
 
 Settings: `age_rule` = earliest(command, object); `civ_start_adjustments` = on; `deduction_phase_build` = START; `deduction_phase_queue_research` = COMMAND; `max_gather_rate` = 0.5; `start_resources` = 200,200,100,200.
@@ -90,9 +90,9 @@ Settings: `age_rule` = earliest(command, object); `civ_start_adjustments` = on; 
 
 | Reason | Real decisions, all sessions | Real decisions, unflagged sessions | Random substitutes |
 | --- | --- | --- | --- |
-| any | 5.20% | 0.62% | 77.73% |
+| any | 5.21% | 0.63% | 77.76% |
 | civ | 0.00% | 0.00% | 40.15% |
-| age | 0.11% | 0.13% | 23.91% |
+| age | 0.12% | 0.14% | 24.12% |
 | prerequisite | 0.03% | 0.03% | 9.69% |
 | producer | 0.00% | 0.00% | 26.15% |
 | spending | 5.06% | 0.47% | 7.70% |

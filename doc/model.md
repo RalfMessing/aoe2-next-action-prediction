@@ -151,15 +151,17 @@ First observations to follow up in Phase I:
   model sees well (opponent, map, unit composition).
 - **Research is predicted worst** (15 % top-1 vs 62 % for queued units); by age: 70 % in Dark Age, 22 % in Imperial.
 - **Calibration:** slightly overconfident in the middle range (predicted 0.49 → 45 % correct, 0.68 → 60 %).
-- **Impossible suggestions are rare and come with low confidence.** 1.2 % of the top-1 predictions (256 of 21,031)
-  fail the plausibility check, against 0.7 % false alarms on the real actions (`true_plausible` = 99.3 %), so the
-  model adds only ~0.5 pp beyond the checker's noise. 31 of the 256 are in fact the true action (checker false
+- **Impossible suggestions are rare and come with low confidence.** 1.2 % of the top-1 predictions (257 of 21,031)
+  fail the plausibility check, against 0.8 % false alarms on the real actions (`true_plausible` = 99.2 %), so the
+  model adds only ~0.5 pp beyond the checker's noise. 31 of the 257 are in fact the true action (checker false
   alarms). The implausible ones have a mean top-1 probability of 0.30 (all: 0.45) and are right only 12 % of the time.
-  Reasons: age 117, spending 97, civ 21, prerequisite 17, producer 5. Typical case: Knight, Stable or Castle Age
+  Reasons: age 118, spending 97, civ 21, prerequisite 17, producer 5. Typical case: Knight, Stable or Castle Age
   suggested while the session is estimated to be one age lower, i.e. the model anticipates the age-up. Because the
   log misses some age commands (README, "Known limitations"), part of these are checker errors; the age-up
   boundary is a Phase I lead to look at in detail. Imperial Age has the most flags (3.8 %), mostly spending,
   where the checker's spending estimate is weakest.
+  *Updated after the Town Center fix* (README "Database decisions": the TC is no age evidence): before it, 256
+  implausible top-1 predictions (age 117) and `true_plausible` = 99.3 %; accuracies and all model outputs are unchanged.
 
 ## Open ideas for the explorer (handover)
 

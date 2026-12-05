@@ -16,6 +16,7 @@ so checking a real decision does not prove itself. Everything is an estimate:
 - presence of a building = its BUILD START (construction speed depends on builders);
 - presence of a tech = first COMMAND + research time (the earliest it can be finished);
 - age = max(first age COMMAND + research time, first earlier use of an object needing it);
+  the Town Center is no age evidence (NO_AGE_EVIDENCE_TREE_IDS);
 - the gather bound uses MAX_GATHER_RATE resources per villager-second, a generous upper
   bound and not an estimate of real income (unit deaths, trade, relics and tributes are
   unknown);
@@ -42,6 +43,10 @@ AGE_TECHS = {2: "Feudal Age", 3: "Castle Age", 4: "Imperial Age"}
 BUILDING_REQUIREMENT_EXEMPT = {"Khmer": "'No buildings required to advance to the next age or to unlock other buildings'"}
 AGE_UP_SPEED = {"Malay": 1.66}  # 'Advancing to the next age 66% faster'
 VILLAGER_TREE_ID = 83
+# Buildings whose use is no evidence for the age: the Town Center (109 = starting TC lane, 621 = additional TC).
+# On maps without a starting TC (Nomad-style) the first TC is built in the Dark Age, and Cumans may build
+# additional TCs in Feudal Age, so a TC would put such sessions into Feudal/Castle Age far too early.
+NO_AGE_EVIDENCE_TREE_IDS = {109, 621}
 
 
 class Checker:
@@ -56,6 +61,8 @@ class Checker:
                         for k in DEFAULT_SETTINGS if k in stored}
         self.settings = dict(DEFAULT_SETTINGS, **settings)
         q = con.execute
+        self.no_age_evidence = {i for (i,) in q("SELECT id FROM game_object WHERE type = 'BUILDING' AND tree_id IN ("
+                                               + ",".join(map(str, sorted(NO_AGE_EVIDENCE_TREE_IDS))) + ")")}
         self.obj = {i: {"type": t, "name": n, "time": tm or 0, "cost": (f, w, g, s)}
                     for i, t, n, tm, f, w, g, s in q("""SELECT id, type, name, time, cost_food, cost_wood, cost_gold,
                                                         cost_stone FROM game_object""")}
@@ -129,7 +136,7 @@ class Checker:
                         age_command.setdefault(self.age_of_tech[o], t)
                 if (action in ("QUEUE", "RESEARCH") and ph == phase) or (action == "BUILD" and ph == "START"):
                     deductions.append((t, sum(info["cost"])))
-                if vocab:
+                if vocab and o not in self.no_age_evidence:
                     needed = self.needed_age(o, candidates)
                     if needed and needed > 1:
                         object_use.append((t, needed))
