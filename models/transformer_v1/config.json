@@ -1,0 +1,45 @@
+{
+  "model_config": {
+    "n_actions": 265,
+    "n_input_tokens": 267,
+    "n_minutes": 91,
+    "n_run_length_buckets": 7,
+    "context": 128,
+    "d_model": 128,
+    "n_layers": 4,
+    "n_heads": 4,
+    "d_ff": 512,
+    "dropout": 0.1
+  },
+  "train_config": {
+    "run_name": "transformer_v1",
+    "seed": 42,
+    "epochs": 40,
+    "max_steps": 0,
+    "batch_size": 64,
+    "lr": 0.001,
+    "min_lr_ratio": 0.1,
+    "weight_decay": 0.1,
+    "warmup_steps": 200,
+    "grad_clip": 1.0,
+    "patience": 5,
+    "stride": 64,
+    "first_logged_step": 16
+  },
+  "vocab_sha256": "f7d9a0d4e62fce6b1102e7b00a910799becf4ae4aed29738adb824a9fba99a71",
+  "data": {
+    "train": {
+      "sessions": 1495,
+      "runs": 173216
+    },
+    "val": {
+      "sessions": 181,
+      "runs": 21018
+    },
+    "test": {
+      "sessions": 190,
+      "runs": 21031
+    }
+  },
+  "n_parameters": 890633
+}
