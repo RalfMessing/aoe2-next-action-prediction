@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action embedding explorer</title>
+<style>
+:root{--bg:#fff;--fg:#1a1d21;--mut:#68707c;--panel:#f4f5f7;--bd:#dfe3e8;--acc:#2f6fed}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e9eaed;--mut:#9aa1ab;--panel:#1c1f24;--bd:#2c3037;--acc:#6c9bff}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:grid;grid-template-columns:1fr 310px;grid-template-rows:auto 1fr}
+header{grid-column:1/3;padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+#status{color:var(--mut);font-size:12px}
+main{position:relative;min-height:0;display:flex;flex-direction:column}
+#wrap{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 8px #0003;display:none;z-index:3;white-space:nowrap}
+#bar{border-top:1px solid var(--bd);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel)}
+#bar input[type=range]{flex:1;min-width:140px}
+button,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+aside{border-left:1px solid var(--bd);padding:14px;overflow:auto;background:var(--panel)}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 8px}
+aside h2:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);cursor:pointer;user-select:none;font-size:13px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chip.off{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.legend div{display:flex;align-items:center;gap:7px;font-size:12px;margin:2px 0}
+.legend .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.grad{height:10px;border-radius:5px;margin:4px 0}
+.small{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{padding:3px 4px;text-align:right;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{color:var(--acc);font-weight:600}
+#drop{display:none;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center;text-align:center;background:var(--bg)}
+#drop.show{display:flex}
+#drop div{max-width:420px;padding:24px;border:2px dashed var(--bd);border-radius:12px}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:auto 60vh auto}aside{grid-column:1;border-left:0;border-top:1px solid var(--bd)}header{grid-column:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Action embeddings · UMAP across training checkpoints</h1>
+  <span id="status">No data loaded</span>
+  <span style="flex:1"></span>
+  <button id="loadBtn">Load JSON…</button>
+  <button id="demoBtn">Demo data</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+ 
+<main>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="tip"></div>
+    <div id="drop" class="show"><div>
+      <b>Drop <code>action_embedding_umap.json</code> here</b><br>
+      <span class="small">or use “Load JSON…”. “Demo data” shows synthetic points so you can try the controls.</span>
+    </div></div>
+  </div>
+  <div id="bar">
+    <button id="play" class="primary">▶ Play</button>
+    <input type="range" id="slider" min="0" max="100" value="100">
+    <span id="ckLabel" class="small" style="min-width:150px;text-align:right"></span>
+    <label class="small">speed <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+  </div>
+</main>
+ 
+<aside>
+  <h2>Required age (multi-select)</h2>
+  <div class="chips" id="ageChips"></div>
+  <div class="row"><button id="allAges">All</button><button id="noAges">None</button><button id="invAges">Invert</button></div>
+  <div class="row small"><label><input type="checkbox" id="hideOthers"> hide unselected</label></div>
+  <div class="row small"><label><input type="checkbox" id="trails"> show trails</label></div>
+ 
+  <h2>Colour by</h2>
+  <select id="colorBy" style="width:100%">
+    <option value="age">Required age</option>
+    <option value="type">Action category (type)</option>
+    <option value="cluster">HDBSCAN cluster</option>
+    <option value="gap888">Per-action gap (gap888)</option>
+  </select>
+  <div class="legend" id="legend" style="margin-top:8px"></div>
+ 
+  <h2>Selection</h2>
+  <div class="small" id="selInfo"></div>
+ 
+  <h2>Stability vs final checkpoint</h2>
+  <table id="stab"></table>
+  <p class="small">Procrustes disparity: 0 = identical layout. kNN overlap and cluster ARI are less sensitive to UMAP’s arbitrary rotation/placement, so read them together. Structure that only appears late supports the checkpoint story.</p>
+  <p class="small" id="tentNote"></p>
+</aside>
+ 
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let D = null, sel = new Set(), t = 0, playing = false, last = 0;
+let W = 0, H = 0, bounds = null, hover = -1, ages = [];
+ 
+const CAT = ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#2f4b7c','#a05195','#00a3a3'];
+const VIR = ['#440154','#3b528b','#21908d','#5dc863','#fde725'];
+ 
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+function ramp(stops, u){
+  u = Math.max(0, Math.min(1, u)); const s = u*(stops.length-1), i = Math.min(Math.floor(s), stops.length-2), f = s-i;
+  const a = hex(stops[i]), b = hex(stops[i+1]);
+  return 'rgb(' + a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',') + ')';
+}
+const ageKey = p => p.required_age == null ? 'n/a' : String(p.required_age);
+ 
+function ageColor(k){
+  if (k === 'n/a') return '#8b919a';
+  const idx = ages.filter(a=>a!=='n/a').indexOf(k), n = ages.filter(a=>a!=='n/a').length;
+  return ramp(VIR, n <= 1 ? .5 : idx/(n-1));
+}
+let types = [], gapMax = 1;
+function colorOf(p){
+  switch ($('colorBy').value){
+    case 'age': return ageColor(ageKey(p));
+    case 'type': return CAT[types.indexOf(p.type) % CAT.length];
+    case 'cluster': return p.cluster < 0 ? '#8b919a' : CAT[p.cluster % CAT.length];
+    case 'gap888': if (p.gap888 == null) return '#8b919a';
+      const u = p.gap888 / gapMax; // diverging blue-grey-red
+      return u < 0 ? ramp(['#8b919a','#3b6fd0'], -u) : ramp(['#8b919a','#d9483b'], u);
+  }
+}
+ 
+function load(json){
+  D = json; const P = D.points;
+  ages = [...new Set(P.map(ageKey))].sort((a,b)=> a==='n/a'?1 : b==='n/a'?-1 : parseFloat(a)-parseFloat(b));
+  types = [...new Set(P.map(p=>p.type))].sort();
+  gapMax = Math.max(1e-9, ...P.map(p => Math.abs(p.gap888 ?? 0)));
+  sel = new Set(ages);
+  const nF = P[0].xy.length;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  P.forEach(p => p.xy.forEach(([x,y]) => { x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }));
+  bounds = {x0,x1,y0,y1};
+  t = nF-1; $('slider').max = (nF-1)*100; $('slider').value = t*100;
+  $('drop').classList.remove('show');
+  $('status').textContent = P.length + ' actions · ' + nF + ' checkpoints';
+  buildAgeChips(); buildStab(); updateLegend(); updateSel(); resize(); draw();
+  const small = Object.entries(D.meta.cluster_sizes || {}).filter(([k,v]) => v < (D.meta.tentative_below||10)).map(([k])=>k);
+  $('tentNote').textContent = small.length ? 'Clusters ' + small.join(', ') + ' have fewer than ' + (D.meta.tentative_below||10) + ' points. With only ' + P.length + ' actions, treat them as tentative.' : 'With only ' + P.length + ' actions, treat small clusters as tentative.';
+}
+ 
+function buildAgeChips(){
+  const box = $('ageChips'); box.innerHTML = '';
+  ages.forEach(a => {
+    const c = document.createElement('div'); c.className = 'chip on';
+    const n = D.points.filter(p => ageKey(p) === a).length;
+    c.innerHTML = '<span class="dot" style="background:'+ageColor(a)+'"></span>' + (a==='n/a'?'unknown':'Age '+a) + ' <span class="small">('+n+')</span>';
+    c.onclick = () => { sel.has(a) ? sel.delete(a) : sel.add(a); syncChips(); };
+    c.dataset.k = a; box.appendChild(c);
+  });
+}
+function syncChips(){
+  document.querySelectorAll('.chip').forEach(c => { const on = sel.has(c.dataset.k); c.classList.toggle('on', on); c.classList.toggle('off', !on); });
+  updateSel(); draw();
+}
+function updateSel(){
+  if (!D) return;
+  const s = D.points.filter(p => sel.has(ageKey(p)));
+  const types = {}; s.forEach(p => types[p.type] = (types[p.type]||0)+1);
+  $('selInfo').textContent = s.length + ' of ' + D.points.length + ' actions selected. ' +
+    Object.entries(types).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+v).join(' · ');
+}
+ 
+function updateLegend(){
+  const L = $('legend'), m = $('colorBy').value; L.innerHTML = '';
+  if (!D) return;
+  if (m === 'age') { ages.forEach(a => L.insertAdjacentHTML('beforeend','<div><span class="dot" style="background:'+ageColor(a)+'"></span>'+(a==='n/a'?'unknown':'Age '+a)+'</div>')); }
+  else if (m === 'type') { types.forEach(k => L.insertAdjacentHTML('beforeend','<div><span class="dot" style="background:'+CAT[types.indexOf(k)%CAT.length]+'"></span>'+k+'</div>')); }
+  else if (m === 'cluster') {
+    const sz = D.meta.cluster_sizes || {}, tb = D.meta.tentative_below || 10;
+    const ids = [...new Set(D.points.map(p=>p.cluster))].sort((a,b)=>a-b);
+    ids.forEach(k => { const n = k<0 ? D.points.filter(p=>p.cluster<0).length : sz[k];
+      L.insertAdjacentHTML('beforeend','<div><span class="dot" style="background:'+(k<0?'#8b919a':CAT[k%CAT.length])+'"></span>'+(k<0?'noise':'cluster '+k)+' ('+n+')'+(k>=0&&n<tb?' · tentative':'')+'</div>'); });
+  } else {
+    L.innerHTML = '<div class="grad" style="background:linear-gradient(90deg,#3b6fd0,#8b919a,#d9483b)"></div><div style="justify-content:space-between"><span>−'+gapMax.toFixed(2)+'</span><span>0</span><span>+'+gapMax.toFixed(2)+'</span></div>';
+  }
+}
+ 
+function buildStab(){
+  const c = D.meta.checkpoints || []; const tb = $('stab');
+  tb.innerHTML = '<tr><th>ckpt</th><th>disp.</th><th>kNN</th><th>ARI</th></tr>' + c.map((k,i) =>
+    '<tr data-i="'+i+'"><td>e'+k.epoch+' s'+k.step+'</td><td>'+k.procrustes_disparity.toFixed(2)+'</td><td>'+k.knn_overlap_vs_final.toFixed(2)+'</td><td>'+k.cluster_ari_vs_final.toFixed(2)+'</td></tr>').join('');
+}
+ 
+function resize(){
+  const r = $('wrap').getBoundingClientRect(), d = devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = W*d; cv.height = H*d; ctx.setTransform(d,0,0,d,0,0); draw();
+}
+const ease = u => u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2;
+function posAt(p, tt){
+  const n = p.xy.length, f = Math.min(Math.floor(tt), n-1), g = Math.min(f+1, n-1), a = ease(tt - f);
+  return [p.xy[f][0]+(p.xy[g][0]-p.xy[f][0])*a, p.xy[f][1]+(p.xy[g][1]-p.xy[f][1])*a];
+}
+function toScreen([x,y]){
+  const pad = 30, b = bounds, sx = (W-2*pad)/(b.x1-b.x0), sy = (H-2*pad)/(b.y1-b.y0), s = Math.min(sx, sy);
+  const ox = (W - s*(b.x1-b.x0))/2, oy = (H - s*(b.y1-b.y0))/2;
+  return [ox + (x-b.x0)*s, H - (oy + (y-b.y0)*s)];
+}
+ 
+let screenPts = [];
+function draw(){
+  ctx.clearRect(0,0,W,H); if (!D) return;
+  const hide = $('hideOthers').checked, trails = $('trails').checked, P = D.points;
+  screenPts = [];
+  const order = [...P.keys()].sort((a,b) => sel.has(ageKey(P[a])) - sel.has(ageKey(P[b])));
+  for (const i of order){
+    const p = P[i], on = sel.has(ageKey(p)); if (!on && hide) { screenPts[i] = null; continue; }
+    const [sx, sy] = toScreen(posAt(p, t)); screenPts[i] = [sx, sy];
+    const col = colorOf(p);
+    if (trails && on){
+      ctx.beginPath(); const nF = p.xy.length, upto = Math.floor(t);
+      for (let k=0;k<=upto;k++){ const [a,b] = toScreen(p.xy[k]); k?ctx.lineTo(a,b):ctx.moveTo(a,b); }
+      ctx.lineTo(sx, sy); ctx.strokeStyle = col; ctx.globalAlpha = .25; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.globalAlpha = on ? .92 : .12; ctx.beginPath(); ctx.arc(sx, sy, on ? (i===hover?8:5.5) : 3.5, 0, 6.2832);
+    ctx.fillStyle = col; ctx.fill();
+    if (on){ ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.strokeStyle = getComputedStyle(document.body).backgroundColor; ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  const c = D.meta.checkpoints || [], k = c[Math.round(t)];
+  const f = Math.floor(t);
+  $('ckLabel').textContent = k ? 'epoch ' + k.epoch + ' · step ' + k.step + (Math.abs(t-Math.round(t))>.01 ? ' (in transit)' : '') : 'frame ' + t.toFixed(1);
+  document.querySelectorAll('#stab tr[data-i]').forEach(r => r.classList.toggle('cur', +r.dataset.i === Math.round(t)));
+}
+ 
+function tick(ts){
+  if (playing){
+    const dt = Math.min(.05, (ts - last)/1000); last = ts;
+    const nF = D.points[0].xy.length;
+    t += dt * parseFloat($('speed').value) * .6;
+    if (t >= nF-1){ t = nF-1; playing = false; $('play').textContent = '▶ Replay'; }
+    $('slider').value = t*100; draw();
+  }
+  requestAnimationFrame(tick);
+}
+$('play').onclick = () => {
+  if (!D) return; const nF = D.points[0].xy.length;
+  if (playing){ playing = false; $('play').textContent = '▶ Play'; return; }
+  if (t >= nF-1) t = 0;
+  playing = true; last = performance.now(); $('play').textContent = '⏸ Pause';
+};
+$('slider').oninput = e => { t = e.target.value/100; playing = false; $('play').textContent = '▶ Play'; draw(); };
+['colorBy'].forEach(id => $(id).onchange = () => { updateLegend(); draw(); });
+['hideOthers','trails'].forEach(id => $(id).onchange = draw);
+$('allAges').onclick = () => { sel = new Set(ages); syncChips(); };
+$('noAges').onclick = () => { sel = new Set(); syncChips(); };
+$('invAges').onclick = () => { sel = new Set(ages.filter(a => !sel.has(a))); syncChips(); };
+ 
+cv.onmousemove = e => {
+  if (!D) return; const r = cv.getBoundingClientRect(), mx = e.clientX-r.left, my = e.clientY-r.top;
+  let best = -1, bd = 14*14;
+  screenPts.forEach((s,i) => { if (!s || !sel.has(ageKey(D.points[i]))) return; const d = (s[0]-mx)**2 + (s[1]-my)**2; if (d < bd){ bd = d; best = i; } });
+  if (best !== hover){ hover = best; draw(); }
+  const tip = $('tip');
+  if (best < 0){ tip.style.display = 'none'; return; }
+  const p = D.points[best];
+  tip.innerHTML = '<b>'+p.name+'</b><br>'+(p.action!=null?'action: '+p.action+'<br>':'')+'type: '+p.type+'<br>age: '+(p.required_age ?? 'unknown')+'<br>cluster: '+(p.cluster<0?'noise':p.cluster)+(p.gap888!=null?'<br>gap888: '+(+p.gap888).toFixed(3):'');
+  tip.style.display = 'block'; tip.style.left = Math.min(mx+14, W-170)+'px'; tip.style.top = Math.min(my+14, H-120)+'px';
+};
+cv.onmouseleave = () => { hover = -1; $('tip').style.display = 'none'; draw(); };
+ 
+function readFile(f){ f.text().then(s => { try { load(JSON.parse(s)); } catch(err){ alert('Could not read JSON: ' + err.message); } }); }
+$('loadBtn').onclick = () => $('file').click();
+$('file').onchange = e => e.target.files[0] && readFile(e.target.files[0]);
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]); });
+addEventListener('resize', resize);
+ 
+// synthetic demo, clearly not real data
+$('demoBtn').onclick = () => {
+  let s = 7; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd());
+  const K = 10, cent = Array.from({length:K}, () => [gauss()*5, gauss()*5]), tp = ['train','build','research','tech'];
+  const pts = Array.from({length:265}, (_,i) => { const c = i%K, home = cent[c], start = [gauss()*5, gauss()*5];
+    const xy = [0,1,2,3,4].map(f => { const a = f/4; return [start[0]*(1-a)+home[0]*a + gauss()*.5, start[1]*(1-a)+home[1]*a + gauss()*.5]; });
+    return {token_id:i, name:'demo_'+i, type:tp[c%4], action:'a'+(i%20), required_age:[1,2,3,4,null][Math.floor(c/2)%5], cluster:c, gap888:gauss(), xy};});
+  load({meta:{final_frame:4, tentative_below:10, cluster_sizes:Object.fromEntries(Array.from({length:K},(_,k)=>[k,pts.filter(p=>p.cluster===k).length])),
+    checkpoints:[0,1,2,3,4].map(f=>({epoch:[1,4,8,14,24][f], step:[37,148,296,518,888][f], procrustes_disparity:+(.8-.2*f).toFixed(2), knn_overlap_vs_final:+(.1+.22*f).toFixed(2), cluster_ari_vs_final:+(.1+.22*f).toFixed(2)}))}, points:pts});
+  $('status').textContent = 'SYNTHETIC DEMO DATA';
+};
+ 
+// try to auto-load when served over http next to the JSON
+fetch('action_embedding_umap.json').then(r => r.ok ? r.json() : Promise.reject()).then(load).catch(()=>{});
+requestAnimationFrame(tick);
+resize();
+</script>
+</body>
+</html>
+ 
