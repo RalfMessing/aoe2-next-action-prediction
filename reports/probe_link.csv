@@ -1,0 +1,7 @@
+scope,group,n_steps,n_sessions,top1_err,ci_lo,ci_hi,probe_layer
+all test steps,probe right,19998,190,0.574,0.5634,0.5842,4
+all test steps,probe wrong,1033,146,0.727,0.6775,0.7756,4
+all test steps,wrong - right,21031,190,0.1531,0.1051,0.2011,4
+Feudal window +1..+10,probe right,1648,177,0.5807,0.5586,0.6032,4
+Feudal window +1..+10,probe wrong,104,68,0.6154,0.5051,0.7114,4
+Feudal window +1..+10,wrong - right,1752,177,0.0347,-0.0798,0.1346,4

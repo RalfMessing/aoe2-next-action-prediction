@@ -1,0 +1,13 @@
+name,method,layer,label,bal_acc,ci_lo,ci_hi,accuracy,val_cv_bal_acc,n_test_rows,n_test_sessions,n_train_rows,best_by_val_cv
+probe_layer_0,probe,0.0,age_prev,0.878,0.8576,0.8986,0.8711,0.8891,21031,190,21018,False
+probe_layer_1,probe,1.0,age_prev,0.9363,0.9223,0.9492,0.9368,0.938,21031,190,21018,False
+probe_layer_2,probe,2.0,age_prev,0.9456,0.9327,0.9571,0.9469,0.9445,21031,190,21018,False
+probe_layer_3,probe,3.0,age_prev,0.9474,0.9353,0.9587,0.9493,0.9485,21031,190,21018,False
+probe_layer_4,probe,4.0,age_prev,0.9512,0.9411,0.9613,0.9509,0.949,21031,190,21018,True
+probe_layer_0_age,probe,0.0,age,0.8789,0.8586,0.8986,0.8703,0.8879,21031,190,21018,False
+probe_layer_1_age,probe,1.0,age,0.9285,0.9161,0.9406,0.927,0.9321,21031,190,21018,False
+probe_layer_2_age,probe,2.0,age,0.9394,0.9281,0.9499,0.9384,0.9379,21031,190,21018,False
+probe_layer_3_age,probe,3.0,age,0.9414,0.9298,0.9519,0.9406,0.9429,21031,190,21018,False
+probe_layer_4_age,probe,4.0,age,0.9447,0.9353,0.9541,0.9415,0.9431,21031,190,21018,False
+clock,clock,,age_prev,0.8123,0.7781,0.8484,0.8544,,21031,190,21018,False
+majority,majority,,age_prev,0.25,0.25,0.25,0.4118,,21031,190,21018,False
