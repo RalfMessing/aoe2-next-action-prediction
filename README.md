@@ -89,6 +89,30 @@ Row *i* of `index.parquet` is row *i* of every array. The windowing is the one o
 line up with `predictions.parquet` (the script checks this). `age`/`minute` belong to the predicted step,
 `age_prev`/`minute_prev` to the last action the model has seen; only the latter are known to the model.
 
+## Attention (Phase II, human-only pair)
+
+Three scripts on top of `data/internals/` (run `30_extract_internals.py` first only if `data/internals/` is missing).
+Each runs in a few seconds and needs `matplotlib` (in `requirements.txt`).
+
+```bash
+.venv/bin/python scripts/42_attention_lookback.py   # how far back the model looks, correct vs. wrong
+.venv/bin/python scripts/43_attention_feudal.py     # attention around the Feudal Age click
+.venv/bin/python scripts/44_attention_slide.py      # slide figure from the numbers of script 43
+```
+
+| Script | Question | Outputs |
+|---|---|---|
+| `42_attention_lookback.py` | How many actions back until half of the attention is used up ("half distance"), per layer, correct vs. wrong predictions? Only steps with ≥ 32 actions of history, because early steps have little history and are easier. | `figures/phase2/attention_lookback.png`, `reports/attention_lookback.csv` |
+| `43_attention_feudal.py` | Around the first Feudal Age command (same anchor as `21_ageup_view.py` and the probe): attention on the click after it happened, attention per action before it, early vs. late age-ups. Compared with the even share (1 / visible positions). | `figures/phase2/attention_feudal.png`, `reports/attention_feudal.csv`, `reports/attention_feudal_actions.csv` |
+| `44_attention_slide.py` | Two-panel slide version of script 43 in the style of `41_probe_slides.py`. | `figures/phase2/attention_feudal_slide.png` / `.svg` |
+
+Test split only; attention averaged over the 4 heads; 95 % CIs from a bootstrap over sessions (1,000 resamples).
+Main results: half of the attention lies within ~12 actions in layer 1 and ~36 in layer 4, and wrong predictions
+look as far back as correct ones (difference ≤ 1.2 actions). One step after the Feudal click the last layer puts
+33 % of its attention on the click itself (4.6× its even share, still 3.4× after 10 steps); before the click layer 1
+looks at Mill and Loom (2.5× and 2.8×), layer 4 mostly at villagers. AI use for this part:
+`ai-interactions/2026-12-08_phase2_attention.md`.
+
 ## Repository structure
 
 ```
