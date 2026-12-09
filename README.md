@@ -132,7 +132,7 @@ Villager (-2.4 pp [-3.3, -1.7]) and Farm (-3.1 pp [-4.7, -1.4]).
 
 Note: `reports/checkpoint_gap.csv` and `reports/checkpoint_per_token_gap.csv` are committed results; the step
 that derives them from scripts `31` and `32` was run outside the repository. The figure of script `33`
-written to the root of `figures/` and is committed as `figures/phase2/phase2_checkpoint_trajectories.png`.
+is committed as `figures/phase2/phase2_checkpoint_trajectories.png`.
 
 Main results: the transformer passes the trigram after only 64 training steps. It learns the standard opening
 first (Lumber Camp lead +25.8 pp by step 128) and the age-up clicks from step 256 on, ending at +36.7 pp for the
