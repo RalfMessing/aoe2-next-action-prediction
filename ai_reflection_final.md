@@ -14,7 +14,7 @@ Group Vieso · AoE2 next-action prediction. This updates `ai_reflection_midpoint
 | Ralf (AI-aided in I) | Data pipeline; H2 age-up view and drill-down; H3 calibration | Claude (claude.ai) as reviewer, coding agent in PyCharm (Claude Opus 5.5) | Age probe on hidden states (`40_probe_age.py`, `41_probe_slides.py`) | Human-only role, but used AI: Claude proposed the method and a coding agent wrote the scripts |
 | Fabian (AI-aided in I) | Transformer, predictions, trigram reference, build-order explorer (H1) | Claude (Cowork) | Shared extraction script; attention analysis (`42`–`44`) | Human-only role, **but AI used**: extraction script co-written with Claude; attention code completed and debugged with Claude, which also checked the findings |
 | Muhammad Shahab (human-only in I) | Trigram (Markov) backoff baseline; per-action comparison with the transformer (H4) | None | Training checkpoints (`31`–`33`); embedding age kNN test; deck review and speaking script | Claude (Haiku 5.5 chat with shell) for checkpoints; Claude for the kNN test, deck review and script |
-| Abdulrahman (human-only in I) | Action distributions and opening clusters by age (H4) | One conceptual consultation (similarity metrics); no AI code or plots | Action embeddings, UMAP (`notebooks/best-embeddings.ipynb`) | *[Abdulrahman: name the tool and what it did; no record exists yet]* `ai-interactions/2026-12-09-phase2-umap.md` |
+| Abdulrahman (human-only in I) | Action distributions and opening clusters by age (H4) | AI consulted on distance measures and asked to reproduce plots (see `2026-12-09-phase1-strategies.md`) | Action embeddings, UMAP (`notebooks/best-embeddings.ipynb`) | Claude: reviewed and fixed his HDBSCAN/UMAP script, built the JSON export and the interactive viewer, see `ai-interactions/2026-12-09-phase2-umap.md` |
 
 ## Phase I · AI-aided pair (Ralf, Fabian)
 
@@ -53,7 +53,6 @@ Full details: `ai_reflection_midpoint.md`, `ai-interactions/phase1_data_pipeline
 **Evidence:** Commit history of our scripts and notebooks; manual parameter iteration visible in our exploratory outputs; the Phase I/II role split in our final submission plan.
 **What would prove us wrong:** A commit or interaction log showing AI-generated code or plot templates merged into our Phase I scripts.
 
-*Note: slide 15 of the deck says the human-only roles used AI for "H4 clustering thresholds and dumbbell plot (Phase I)". This report and the slide must match before submission. [Abdulrahman: confirm which is right]*
 
 ## Phase II · AI-aided pair (Muhammad Shahab, Abdulrahman)
 
