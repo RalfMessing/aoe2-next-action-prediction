@@ -69,6 +69,22 @@ Built on top of the training export; decisions, results and the column list of `
 First run (test split, repetitions collapsed): transformer top-1 41.9 % / top-5 78.9 %, trigram reference on the same
 target 36.7 % / 67.0 %. `models/transformer_v1/` (all checkpoints) and `data/processed/` (incl. `predictions.parquet`) are committed, so Phase II runs without retraining; do not re-run the export or training, a new `vocab.csv` invalidates the checkpoints. `aoe2.db` is not committed (too large); `scripts/run_all.py` rebuilds it, it is only needed for the plausibility join.
 
+## Behaviour clusters and trigram baseline (Phase I, human-only pair)
+
+The human-only pair worked on the same model, the same split and the same target, without Generative AI.
+
+```bash
+.venv/bin/python scripts/trigram_baseline.py     # trigram reference on the same target
+jupyter lab notebooks/common_behaviours.ipynb    # session clusters vs. model error
+```
+
+| Part | Question | Outputs |
+|---|---|---|
+| `trigram_baseline.py` | How much of the next action is explained by the last two actions alone? The reference the transformer is measured against; its columns (`tri_*`) are joined into `predictions.parquet`. | `tri_*` columns in `data/processed/predictions.parquet` |
+| `common_behaviours.ipynb` | Do sessions fall into recurring opening behaviours (k-means on the decision sequences, silhouette for k), and does the model's error rate differ between those clusters? | `reports/cluster_vs_model.csv`, `reports/cluster_vs_model_ci.png` |
+
+Note: the two cluster outputs are written by the notebook, but are not committed.
+
 ## Model internals for Phase II
 
 `scripts/30_extract_internals.py` runs the final checkpoint over the val and test sessions and writes the model
@@ -88,6 +104,67 @@ internals both pairs work with. The output is committed, so a pull is enough; re
 Row *i* of `index.parquet` is row *i* of every array. The windowing is the one of `11_predict.py`, so the test rows
 line up with `predictions.parquet` (the script checks this). `age`/`minute` belong to the predicted step,
 `age_prev`/`minute_prev` to the last action the model has seen; only the latter are known to the model.
+
+## Checkpoint trajectories (Phase II, AI-aided pair)
+
+When during training does the transformer pull ahead of the trigram, and for which actions? Uses only the saved
+checkpoints and the test split, with no retraining; `vocab.csv`, `predictions.parquet` and `split.csv` are
+untouched.
+
+```bash
+.venv/bin/python scripts/31_checkpoint_curve.py        # reports/checkpoint_curve.csv
+.venv/bin/python scripts/32_checkpoint_per_action.py   # data/processed/checkpoint_per_action_rows.parquet
+.venv/bin/python scripts/33_plot_checkpoint_curves.py  # figure, from the two gap tables
+```
+
+| Script | Question | Outputs |
+|---|---|---|
+| `31_checkpoint_curve.py` | Top-1, top-5 and mean `p_true` of all 37 step/epoch checkpoints and `best.pt` on the test split, scored with the windowing of `11_predict.py`. | `reports/checkpoint_curve.csv` |
+| `32_checkpoint_per_action.py` | The same per row, keeping `true_action` and `true_token`, so the comparison can be broken down by action instead of the three coarse groups. | `data/processed/checkpoint_per_action_rows.parquet` |
+| `33_plot_checkpoint_curves.py` | Two-panel figure: overall transformer vs. trigram over the training steps, and the per-token gap. | `figures/phase2_checkpoint_trajectories.png` |
+
+Check: `best.pt` (epoch 24, step 888) reproduces the stored predictions exactly (top-1 41.85 %, top-5 78.87 %,
+mean `p_true` 0.2797). The per-token gaps carry bootstrap intervals (400 resamples, seed 0). The averages hide
+the effect: at the end of training the transformer is still behind the trigram on the two most frequent tokens,
+Villager (-2.4 pp [-3.3, -1.7]) and Farm (-3.1 pp [-4.7, -1.4]).
+
+Note: `reports/checkpoint_gap.csv` and `reports/checkpoint_per_token_gap.csv` are committed results; the step
+that derives them from scripts `31` and `32` was run outside the repository. The figure of script `33` is
+written to the root of `figures/` and is not committed.
+
+## Action embeddings (Phase II, AI-aided pair)
+
+How does the model organise the action vocabulary, and how does that organisation form during training? Reads
+`data/internals/embeddings.npz` (input embedding and output head of all 38 checkpoints) and `vocab.csv`.
+
+```bash
+jupyter lab notebooks/best-embeddings.ipynb   # UMAP of the action embeddings over all checkpoints
+```
+
+| Output | Contents |
+|---|---|
+| `reports/action_embedding_umap.json` | UMAP coordinates per action and checkpoint |
+| `reports/action_embedding.html` | Interactive view of the embedding over the training steps |
+
+## Age probing (Phase II, human-only pair)
+
+Is the current age linearly readable from the hidden states, and does the model know more than the game clock?
+
+```bash
+.venv/bin/python scripts/40_probe_age.py      # probe, baselines, Feudal alignment, Phase I link
+.venv/bin/python scripts/41_probe_slides.py   # slide versions of both figures
+```
+
+| Script | Question | Outputs |
+|---|---|---|
+| `40_probe_age.py` | Multinomial logistic probe per layer on `age_prev`, trained on val and evaluated on test. Baselines: the game clock (most common age per `minute_prev`) and the majority class. The layer is chosen by session-grouped CV on val, never on test. Plus the alignment around the Feudal Age command and the link to the Phase I error. | `reports/probe_age.csv`, `probe_feudal.csv`, `probe_link.csv`, `probe_age.md`, `figures/phase2/probe_layers.*`, `probe_feudal.*` |
+| `41_probe_slides.py` | Slide versions (16:9), every number read back from the reports. | `figures/phase2/probe_layers_slide.*`, `probe_feudal_slide.*` |
+
+95 % CIs from a bootstrap over test sessions (1,000 resamples, seed 42), the same resamples for every method.
+Main results: balanced accuracy rises from 87.8 % [85.8, 89.9] in the embedding to 95.1 % [94.1, 96.1] after
+block 4, and the best layer beats the clock baseline by 13.9 pp [10.7, 17.1], most clearly in Imperial Age
+(recall 91.9 % vs. 58.6 %). Steps where the probe misreads the age carry a 15.3 pp higher top-1 error, but not
+inside the Feudal window, so a misread age does not explain the error rise found in Phase I (H2).
 
 ## Attention (Phase II, human-only pair)
 
@@ -116,16 +193,46 @@ looks at Mill and Loom (2.5× and 2.8×), layer 4 mostly at villagers. AI use fo
 ## Repository structure
 
 ```
+├── ai-interactions/    # AI interaction records, one file per part, Phase I and Phase II
 ├── data/
 │   ├── raw/            # OCEL SQLite from Zenodo (not committed), data.json, tech tree snapshots
 │   ├── manual/         # hand-kept mappings, rules and civ group labels (with evidence)
-│   └── processed/      # aoe2.db and the training export (generated, not committed)
-├── doc/                # setup_prompt.md: specification of the database build
-├── reports/            # generated reports of each build step
-├── scripts/            # database build, training
-├── notebooks/          # Phase I / Phase II analyses
+│   ├── processed/      # aoe2.db and the training export (generated, not committed)
+│   └── internals/      # hidden states, attention and embeddings of the trained model (committed)
+├── doc/                # model.md, setup_prompt.md, agent prompts and answers of the pipeline phases
+├── explorer/           # interactive build-order explorer (index.html + generated data.js)
+├── figures/
+│   ├── phase1/         # figures of the black-box analyses
+│   └── phase2/         # figures of the internals analyses
+├── models/             # transformer_v1: best.pt and 37 training checkpoints
+├── notebooks/          # behaviour clusters (Phase I) and action embeddings (Phase II)
+├── presentation/       # final slide deck
+├── reports/            # generated reports and result tables of every step
+├── scripts/            # numbered by stage, see the table below
+├── ai_reflection_midpoint.md
 └── README.md
 ```
+
+### Who did what, and where the code is
+
+Each part was carried out by one person; the pair roles swapped between the two phases.
+
+| Phase | Part | Pair | Person | Code | AI record |
+|---|---|---|---|---|---|
+| I | Database and training export | AI-aided | Ralf | `scripts/00`-`08`, `02_schema.sql`, `aoe2_rules.py`, `aoe2_plausibility.py`, `run_all.py` | `phase1_data_pipeline.md` |
+| I | Transformer, predictions, explorer | AI-aided | Fabian | `scripts/10`-`12`, `aoe2_model.py`, `aoe2_sequences.py`, `aoe2_trigram.py`, `explorer/` | `2026-11-08_phase1_setup-and-model.md` |
+| I | Age-up behaviour (H2) and calibration (H3) | AI-aided | Ralf | `scripts/20`-`25` | `2026-12-06_phase1_h2_h3_ageup_calibration.md` |
+| I | Trigram baseline | human-only | Shahab | `scripts/trigram_baseline.py` | - |
+| I | Behaviour clusters | human-only | Abdulrahman | `notebooks/common_behaviours.ipynb` | - |
+| II | Internals extraction (shared groundwork) | human-only | Fabian | `scripts/30_extract_internals.py` | `2026-12-05_phase2_extraction-script.md` (declared AI use) |
+| II | Checkpoint trajectories | AI-aided | Shahab | `scripts/31`-`33` | `2026-12-05_phase2_checkpoints.md` |
+| II | Action embeddings | AI-aided | Abdulrahman | `notebooks/best-embeddings.ipynb` | see `ai-interactions/` |
+| II | Age probing | human-only | Ralf | `scripts/40`-`41` | - |
+| II | Attention | human-only | Fabian | `scripts/42`-`44` | `2026-12-08_phase2_attention.md` (declared AI use) |
+
+Script numbers follow the stages: `00`-`08` database, `10`-`12` model and explorer, `20`-`25` Phase I analyses,
+`30` internals extraction, `31`-`33` checkpoints, `40`-`41` probing, `42`-`44` attention. Files named `aoe2_*.py`
+are shared modules, not stages.
 
 ## Setup
 
