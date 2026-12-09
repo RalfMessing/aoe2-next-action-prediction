@@ -11,10 +11,10 @@ Group Vieso · AoE2 next-action prediction. This updates `ai_reflection_midpoint
 
 | Person | Phase I | AI used in Phase I | Phase II | AI used in Phase II |
 |---|---|---|---|---|
-| Ralf (AI-aided in I) | Data pipeline; H2 age-up view and drill-down; H3 calibration | Claude (claude.ai) as reviewer, coding agent in PyCharm (Claude Opus 5.5) | Age probe on hidden states (`40_probe_age.py`, `41_probe_slides.py`) | Human-only role. *[Ralf: confirm no AI use for the probe; no record exists]* |
+| Ralf (AI-aided in I) | Data pipeline; H2 age-up view and drill-down; H3 calibration | Claude (claude.ai) as reviewer, coding agent in PyCharm (Claude Opus 5.5) | Age probe on hidden states (`40_probe_age.py`, `41_probe_slides.py`) | Human-only role, but used AI: Claude proposed the method and a coding agent wrote the scripts |
 | Fabian (AI-aided in I) | Transformer, predictions, trigram reference, build-order explorer (H1) | Claude (Cowork) | Shared extraction script; attention analysis (`42`–`44`) | Human-only role, **but AI used**: extraction script co-written with Claude; attention code completed and debugged with Claude, which also checked the findings |
 | Muhammad Shahab (human-only in I) | Trigram (Markov) backoff baseline; per-action comparison with the transformer (H4) | None | Training checkpoints (`31`–`33`); embedding age kNN test; deck review and speaking script | Claude (Haiku 5.5 chat with shell) for checkpoints; Claude for the kNN test, deck review and script |
-| Abdulrahman (human-only in I) | Action distributions and opening clusters by age (H4) | One conceptual consultation (similarity metrics); no AI code or plots | Action embeddings, UMAP (`notebooks/best-embeddings.ipynb`) | *[Abdulrahman: name the tool and what it did; no record exists yet]* |
+| Abdulrahman (human-only in I) | Action distributions and opening clusters by age (H4) | One conceptual consultation (similarity metrics); no AI code or plots | Action embeddings, UMAP (`notebooks/best-embeddings.ipynb`) | *[Abdulrahman: name the tool and what it did; no record exists yet]* `ai-interactions/2026-12-09-phase2-umap.md` |
 
 ## Phase I · AI-aided pair (Ralf, Fabian)
 
@@ -56,7 +56,7 @@ Full details: `ai_reflection_midpoint.md`, `ai-interactions/phase1_data_pipeline
 
 ## Phase II · AI-aided pair (Muhammad Shahab, Abdulrahman)
 
-Records: `ai-interactions/2026-12-05_phase2_checkpoints.md`. *[Add a record for the embedding work.]*
+Records: `ai-interactions/2026-12-05_phase2_checkpoints.md`, `ai-interactions/2026-12-09-phase2-umap.md`.
 
 **Episodes**
 - *Checkpoints, wrong grouping level.* The first per-action comparison used the three coarse `true_action` groups (QUEUE, BUILD, RESEARCH) and hid the effect. Redone per action token: the transformer passes the trigram at step 64, the Lumber Camp opening is learned by step 128, the Feudal click only from step 256; Villager stays a trigram win.
@@ -74,7 +74,7 @@ Records: `ai-interactions/2026-12-05_phase2_checkpoints.md`. *[Add a record for 
 
 Records: `ai-interactions/2026-12-05_phase2_extraction-script.md`, `ai-interactions/2026-12-08_phase2_attention.md`.
 
-**Honest note.** This pair was not fully AI-free. Fabian had the shared extraction script co-written by Claude (Opus 5.5) and then rewrote it with his own comments, checking his version against the AI's array by array. For the attention analysis he used Claude to complete code, find errors, check findings, and for documentation and GitHub work. Both are declared in the records. *[Ralf: state whether AI was used for the probe.]*
+**Honest note.** This pair was not fully AI-free. Fabian had the shared extraction script co-written by Claude (Opus 5.5) and then rewrote it with his own comments, checking his version against the AI's array by array. For the attention analysis he used Claude to complete code, find errors, check findings, and for documentation and GitHub work. Both are declared in the records. Claude was also used for the probing: Claude proposed the method and a coding agent wrote the scripts.
 
 **Episodes**
 - The first attention script had a wrong predictions path and leftover lines from script 42; found by comparing with a second run, then identical.
