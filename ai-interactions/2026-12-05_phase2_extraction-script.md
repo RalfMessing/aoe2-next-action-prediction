@@ -1,7 +1,7 @@
 # Phase II · Shared extraction script (exception to the human-only rule)
 
 Fabian Kloibhofer, human-only pair in Phase II. Scope: `scripts/30_extract_internals.py` and
-`data/internals/`, the shared groundwork both pairs build on. The attention analysis itself is human-only.
+`data/internals/`, the shared groundwork both pairs build on. The attention analysis itself is human-only with support solving errors and complete parts of the code.
 
 **Why this is AI-aided.** Ralf's plan assigns the extraction script to me as shared groundwork. I had it
 co-written by Claude (claude-opus-5-5) to save time for the analysis. So it is declared here and in the reflection.

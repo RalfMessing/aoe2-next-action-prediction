@@ -3,14 +3,14 @@
 Fabian Kloibhofer, human-only pair in Phase II. Scope: `scripts/42_attention_lookback.py`,
 `scripts/43_attention_feudal.py`, `figures/phase2/attention_*.png`, `reports/attention_*.csv`.
 
-**Why this is AI-aided.** The plan assigns the attention analysis to me in the human-only pair. I used Claude for helping me write the code and find errors. Furthermore, I used it for documentation and github interactions. It was also used to identify errors in my findings and make sure they're correct.
+**Why this is partly AI-aided.** The plan assigns the attention analysis to me in the human-only pair. I used Claude for helping me complete the code and find errors. Furthermore, I used it for documentation and github interactions. It was also used to identify errors in my findings and make sure they're correct.
 
 **Questions (from the plan and from Ralf).**
 1. How far back does the model look, and does that differ between correct and wrong predictions?
 2. Around the Feudal Age click: what does the model use to see the click coming, and does that differ for
    early vs. late age-ups? (Ralf's request for our combined probing + attention slide.)
 
-**What the I did. (with some help from claude)**
+**What I did. (with some help from claude)**
 - Proposed the "half distance" (actions back until 50 % of the attention is used up) as one number per
   prediction and layer, with a bootstrap over sessions for the 95 % CI.
 - Spotted the confound in question 1: early steps have little history and are predicted correctly more often,
