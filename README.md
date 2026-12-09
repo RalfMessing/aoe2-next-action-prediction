@@ -71,7 +71,9 @@ target 36.7 % / 67.0 %. `models/transformer_v1/` (all checkpoints) and `data/pro
 
 ## Behaviour clusters and trigram baseline (Phase I, human-only pair)
 
-The human-only pair worked on the same model, the same split and the same target, without Generative AI.
+The human-only pair worked on the same model, the same split and the same target. The clustering was done in
+the human-only role but with declared AI support, see
+[`ai-interactions/2026-12-09-phase1-strategies.md`](ai-interactions/2026-12-09-phase1-strategies.md).
 
 ```bash
 .venv/bin/python scripts/trigram_baseline.py     # trigram reference on the same target
@@ -164,7 +166,8 @@ Is the current age linearly readable from the hidden states, and does the model 
 Main results: balanced accuracy rises from 87.8 % [85.8, 89.9] in the embedding to 95.1 % [94.1, 96.1] after
 block 4, and the best layer beats the clock baseline by 13.9 pp [10.7, 17.1], most clearly in Imperial Age
 (recall 91.9 % vs. 58.6 %). Steps where the probe misreads the age carry a 15.3 pp higher top-1 error, but not
-inside the Feudal window, so a misread age does not explain the error rise found in Phase I (H2).
+inside the Feudal window, so a misread age does not explain the error rise found in Phase I (H2). AI use for
+this part: [`ai-interactions/2026-12-08_phase2_probing.md`](ai-interactions/2026-12-08_phase2_probing.md).
 
 ## Attention (Phase II, human-only pair)
 
@@ -223,11 +226,11 @@ Each part was carried out by one person; the pair roles swapped between the two 
 | I | Transformer, predictions, explorer | AI-aided | Fabian | `scripts/10`-`12`, `aoe2_model.py`, `aoe2_sequences.py`, `aoe2_trigram.py`, `explorer/` | `2026-11-08_phase1_setup-and-model.md` |
 | I | Age-up behaviour (H2) and calibration (H3) | AI-aided | Ralf | `scripts/20`-`25` | `2026-12-06_phase1_h2_h3_ageup_calibration.md` |
 | I | Trigram baseline | human-only | Shahab | `scripts/trigram_baseline.py` | - |
-| I | Behaviour clusters | human-only | Abdulrahman | `notebooks/common_behaviours.ipynb` | - |
+| I | Behaviour clusters | human-only | Abdulrahman | `notebooks/common_behaviours.ipynb` | `2026-12-09-phase1-strategies.md` (declared AI use) |
 | II | Internals extraction (shared groundwork) | human-only | Fabian | `scripts/30_extract_internals.py` | `2026-12-05_phase2_extraction-script.md` (declared AI use) |
 | II | Checkpoint trajectories | AI-aided | Shahab | `scripts/31`-`33` | `2026-12-05_phase2_checkpoints.md` |
-| II | Action embeddings | AI-aided | Abdulrahman | `notebooks/best-embeddings.ipynb` | see `ai-interactions/` |
-| II | Age probing | human-only | Ralf | `scripts/40`-`41` | - |
+| II | Action embeddings | AI-aided | Abdulrahman | `notebooks/best-embeddings.ipynb` | `2026-12-09-phase2-umap.md` |
+| II | Age probing | human-only | Ralf | `scripts/40`-`41` | `2026-12-08_phase2_probing.md` (declared AI use) |
 | II | Attention | human-only | Fabian | `scripts/42`-`44` | `2026-12-08_phase2_attention.md` (declared AI use) |
 
 Script numbers follow the stages: `00`-`08` database, `10`-`12` model and explorer, `20`-`25` Phase I analyses,
