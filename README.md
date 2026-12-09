@@ -213,6 +213,7 @@ looks at Mill and Loom (2.5× and 2.8×), layer 4 mostly at villagers. AI use fo
 ├── reports/            # generated reports and result tables of every step
 ├── scripts/            # numbered by stage, see the table below
 ├── ai_reflection_midpoint.md
+├── ai_reflection_final.md
 └── README.md
 ```
 

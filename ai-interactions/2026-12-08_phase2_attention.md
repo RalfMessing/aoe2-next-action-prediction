@@ -1,9 +1,12 @@
 # Phase II · Attention analysis
 
 Fabian Kloibhofer, human-only pair in Phase II. Scope: `scripts/42_attention_lookback.py`,
-`scripts/43_attention_feudal.py`, `figures/phase2/attention_*.png`, `reports/attention_*.csv`.
+`scripts/43_attention_feudal.py`, `scripts/44_attention_slide.py`, `figures/phase2/attention_*.png`, `reports/attention_*.csv`.
 
-**Why this is partly AI-aided.** The plan assigns the attention analysis to me in the human-only pair. I used Claude for helping me complete the code and find errors. Furthermore, I used it for documentation and github interactions. It was also used to identify errors in my findings and make sure they're correct.
+**Why this is partly AI-aided.** The plan assigns the attention analysis to me in the human-only pair. I wrote
+the first versions of both scripts myself. Claude completed parts of the code from my drafts, found errors, ran
+its own version of the analysis that I compared mine against, and checked my findings against the data. I also
+used it for documentation and GitHub work.
 
 **Questions (from the plan and from Ralf).**
 1. How far back does the model look, and does that differ between correct and wrong predictions?
@@ -18,10 +21,9 @@ Fabian Kloibhofer, human-only pair in Phase II. Scope: `scripts/42_attention_loo
   history; the unfiltered numbers are kept in the report to show the effect.
 - For question 2 used Ralf's anchor (first Feudal Age command per test session, token 26, seed 42) and compared
   attention with the "even share" (what a position would get if attention were spread evenly).
-- Wrote and tested both scripts.
-- Created both scripts, ran them locally and
-  compared the output with the AI's tested run. My first version had a few logical errors (a typo in the predictions path, two leftover lines from
-  script  42, ...); after fixing them the results are identical.
+- Wrote both scripts, ran them locally and compared the output with the AI's tested run. My first version had
+  a few logical errors (a typo in the predictions path, two leftover lines from script 42); after fixing them
+  the results are identical.
 
 **Evidence (my run, 2026-12-08):**
 

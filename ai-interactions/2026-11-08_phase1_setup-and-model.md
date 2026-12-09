@@ -206,7 +206,8 @@ same first-person structure as the pipeline part.
 
 After the midpoint feedback ("sketches and one bar chart are not enough") the Phase I views were finished under the
 Phase I roles, so this work is still AI-aided. Phase II work of mine (extraction script, attention analysis) is
-human-only and does not use Claude.
+in the human-only role, but used Claude as declared in `2026-12-05_phase2_extraction-script.md` and
+`2026-12-08_phase2_attention.md`.
 
 **Prompt (paraphrased):** Check Ralf's final-submission plan against the feedback and the repo, and make the
 checkpoints available to the team.

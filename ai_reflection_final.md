@@ -25,6 +25,7 @@ Full details: `ai_reflection_midpoint.md`, `ai-interactions/phase1_data_pipeline
 - *Wrong number from prose.* The agent's summary gave the trigram's Feudal-click hit rate as 33 %; the CSV said 40 %. Caught in the plot. From then on every script printed the values it used.
 - *Wrong interpretation.* Claude expected overconfidence before the age-up click; the calibration view showed only 2.3 pp.
 - *Invented facts and scope creep.* In the pipeline the AI justified a decision with a script that did not exist and kept proposing refinements; Ralf stopped after phase 4.
+- *Summaries are not evidence.* The team summary described the committed trigram file as a token-level baseline; opening the file showed that it predicts action types, so it could not be compared with the transformer on the same target. Fabian built a trigram reference on the same target, and the mismatch went back to the human-only pair.
 
 **Claim:** AI made the Phase I breadth possible (pipeline, model, explorer, three views with drill-downs in days), and its errors did not reach the results.
 **Confidence:** High for the headline numbers, medium for interpretations.
@@ -75,6 +76,8 @@ Records: `ai-interactions/2026-12-05_phase2_checkpoints.md`, `ai-interactions/20
 Records: `ai-interactions/2026-12-05_phase2_extraction-script.md`, `ai-interactions/2026-12-08_phase2_attention.md`.
 
 **Honest note.** This pair was not fully AI-free. Fabian had the shared extraction script co-written by Claude (Opus 5.5) and then rewrote it with his own comments, checking his version against the AI's array by array. For the attention analysis he used Claude to complete code, find errors, check findings, and for documentation and GitHub work. Both are declared in the records. Claude was also used for the probing: Claude proposed the method and a coding agent wrote the scripts.
+
+**Role change (Fabian).** In Phase I Claude implemented most of the code while I set the tasks, reviewed every result and decided; model, predictions, trigram reference and the explorer took one working day. AI helped most in implementation and in checking decisions against the data, and least with the environment and tooling (install commands for the wrong Python version, permission issues in a synced folder). In Phase II I reversed the order: I wrote first versions myself and used Claude to complete them, find errors and check findings; for the extraction script I went through the code until I could explain every function and compared my outputs with the AI's array by array. The result was narrower, two static figures and one slide instead of an interactive tool, and slower to reach. I still pulled Claude in for the shared extraction script to save time for the analysis, which is where the human-only rule slipped.
 
 **Episodes**
 - The first attention script had a wrong predictions path and leftover lines from script 42; found by comparing with a second run, then identical.
